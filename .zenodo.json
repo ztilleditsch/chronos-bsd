@@ -1,0 +1,20 @@
+{
+  "title": "Chronos-BSD: open-source core for return period calibration of rockfall block size distributions",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Illeditsch, Mariella",
+      "affiliation": "ZT Illeditsch"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "rockfall",
+    "block size distribution",
+    "return period",
+    "design block",
+    "Poisson point process",
+    "trajectory simulation"
+  ],
+  "description": "Open-source calculation core of Chronos-BSD: fitting of continuous block size distributions (genexpon, weibull_min, lognorm), return period calibration via a marked Poisson point process (anchor event or baseline rate), Poisson-Gamma (Garwood) confidence limits, and generation of volume-bounded synthetic block lists for trajectory simulators. Includes unit tests, the scripts that reproduce all results of the accompanying paper, two example datasets (CC BY 4.0) and a Streamlit web demo."
+}

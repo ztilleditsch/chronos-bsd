@@ -1,0 +1,20 @@
+{
+  "name": "Chronos-BSD",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.13-bookworm",
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["README.md", "core.py"]
+    },
+    "vscode": {
+      "extensions": ["ms-python.python", "ms-python.vscode-pylance"]
+    }
+  },
+  "updateContentCommand": "pip3 install --user -r requirements.txt",
+  "postAttachCommand": {
+    "server": "streamlit run chronos_bsd_demo.py --server.enableCORS false --server.enableXsrfProtection false"
+  },
+  "portsAttributes": {
+    "8501": { "label": "Chronos-BSD demo", "onAutoForward": "openPreview" }
+  },
+  "forwardPorts": [8501]
+}

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use Chronos-BSD, please cite the paper and the software archive."
+title: "Chronos-BSD: open-source core for return period calibration of rockfall block size distributions"
+type: software
+authors:
+  - family-names: Illeditsch
+    given-names: Mariella
+    affiliation: "ZT Illeditsch"
+    email: office@zt-illeditsch.at
+license: MIT
+doi: 10.5281/zenodo.24693822
+repository-code: "https://github.com/ztilleditsch/chronos-bsd"
+url: "https://chronos-bsd.streamlit.app/"
+version: "3.1"
+date-released: "2026-12-10"
+keywords:
+  - rockfall
+  - block size distribution
+  - return period
+  - design block
+  - Poisson point process
+  - trajectory simulation
