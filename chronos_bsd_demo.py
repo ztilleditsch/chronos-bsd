@@ -4,7 +4,7 @@
 # by Mariella Illeditsch
 # --------------------------------------------------------------
 #
-# Code and App Version 3.0 (see __version__ below)
+# Code and App Version: see __version__ below
 # (c) Mariella Illeditsch, 2026
 # Contact: see CONTACT_EMAIL below
 # Version 1.0 Mar 2025
@@ -22,10 +22,12 @@
 #                       F-M plot for both options with all models, adding Obersee sample
 # Version 3.1 Dec 2026: split into open-source core + web demo (example data only) and Chronos-BSD Pro;
 #                       example files read locally, provider details as constants
+# Version 3.2 Dec 2026: Step 3 model preselection (lowest AIC) resets when new data are loaded;
+#                       Step 4 has no preselected model ("Select distribution")
 # 
 # --------------------------------------------------------------
 
-__version__ = "3.1"
+__version__ = "3.2"
 
 import streamlit as st
 import matplotlib.pyplot as plt
@@ -260,12 +262,16 @@ def clear_all_data():
         's4', 'loc4', 'scale4',
         'annual_results',
         'annual_results_df',
-        'ci_results_df'
+        'ci_results_df',
+        # Model selections: new data -> Step 3 falls back to the lowest AIC, Step 4 to "Select distribution"
+        'fm_plot_dist_selector',
+        'selected_download_dist'
     ]
     for key in keys_to_clear:
         if key in st.session_state:
             del st.session_state[key]
-            
+    clear_generated_blocks()
+
 def clear_annual_results_table():
     if 'annual_results_df' in st.session_state:
         del st.session_state.annual_results_df
@@ -1101,10 +1107,16 @@ else:
             selected_download_distribution = st.selectbox(
                 "Select Distribution for Generation:",
                 options=available_dists_for_download,
+                index=None,
+                placeholder="Select distribution",
                 key="selected_download_dist",
-                on_change=clear_generated_blocks
+                on_change=clear_generated_blocks,
+                help="No model is preselected: choose the distribution for the block list deliberately, "
+                     "e.g. by comparing the calibrated curves of all three models in Step 3."
             )
-            generation_possible_overall = True
+            generation_possible_overall = selected_download_distribution is not None
+            if not generation_possible_overall:
+                st.info("Select a distribution to generate a block list.")
 
 
         # Controls are only displayed if at least one distribution is available for generation
