@@ -262,15 +262,16 @@ def clear_all_data():
         's4', 'loc4', 'scale4',
         'annual_results',
         'annual_results_df',
-        'ci_results_df',
-        # Model selections: new data -> Step 3 falls back to the lowest AIC, Step 4 to "Select distribution"
-        'fm_plot_dist_selector',
-        'selected_download_dist'
+        'ci_results_df'
     ]
     for key in keys_to_clear:
         if key in st.session_state:
             del st.session_state[key]
     clear_generated_blocks()
+    # New data -> new widget keys for the model selections, so that Step 3 falls back to the
+    # lowest AIC and Step 4 to "Select distribution" (deleting the old key is not enough,
+    # the browser would send the previous selection again)
+    st.session_state.data_version = st.session_state.get('data_version', 0) + 1
 
 def clear_annual_results_table():
     if 'annual_results_df' in st.session_state:
@@ -901,7 +902,7 @@ else:
                         "Select Distribution to Plot:", 
                         options=dist_options,
                         index=default_idx,
-                        key="fm_plot_dist_selector",
+                        key=f"fm_plot_dist_selector_{st.session_state.get('data_version', 0)}",
                         help="Preselected: the model with the lowest AIC in Step 2. AIC and BIC measure the fit "
                              "to the sampled range, not to the design tail: compare the other models (thin lines)."
                     )
@@ -1109,7 +1110,7 @@ else:
                 options=available_dists_for_download,
                 index=None,
                 placeholder="Select distribution",
-                key="selected_download_dist",
+                key=f"selected_download_dist_{st.session_state.get('data_version', 0)}",
                 on_change=clear_generated_blocks,
                 help="No model is preselected: choose the distribution for the block list deliberately, "
                      "e.g. by comparing the calibrated curves of all three models in Step 3."
