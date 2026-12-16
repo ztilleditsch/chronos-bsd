@@ -5,14 +5,12 @@ type: software
 authors:
   - family-names: Illeditsch
     given-names: Mariella
-    affiliation: "ZT Illeditsch"
-    email: office@zt-illeditsch.at
+    affiliation: "zt illeditsch"
+    email: mariella@zt-illeditsch.at
 license: MIT
-doi: 10.5281/zenodo.24693822
 repository-code: "https://github.com/ztilleditsch/chronos-bsd"
-url: "https://chronos-bsd.streamlit.app/"
-version: "3.2"
-date-released: "2026-12-14"
+url: "https://demo.chronos-bsd.at"
+version: "3.3"
 keywords:
   - rockfall
   - block size distribution

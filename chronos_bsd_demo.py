@@ -74,7 +74,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # --- Provider details (edit here) ---
-FIRM_NAME = "ZT Illeditsch"
+FIRM_NAME = "zt illeditsch"
 FIRM_URL = "https://zt-illeditsch.at"
 CONTACT_EMAIL = "office@zt-illeditsch.at"
 REPO_URL = "https://github.com/ztilleditsch/chronos-bsd"
