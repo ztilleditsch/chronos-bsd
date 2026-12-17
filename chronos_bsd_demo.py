@@ -24,10 +24,13 @@
 #                       example files read locally, provider details as constants
 # Version 3.2 Dec 2026: Step 3 model preselection (lowest AIC) resets when new data are loaded;
 #                       Step 4 has no preselected model ("Select distribution")
+# Version 3.3 Dec 2026: provider name "zt illeditsch"; paper script reproduces all case-study tables
+# Version 3.4 Dec 2026: layout as in Argos-BSD - app name, version and zt illeditsch logo at the top of
+#                       the sidebar; page title instead of the logo row in the header
 # 
 # --------------------------------------------------------------
 
-__version__ = "3.2"
+__version__ = "3.4"
 
 import streamlit as st
 import matplotlib.pyplot as plt
@@ -303,28 +306,7 @@ def _svg_data_uri(filename):
         return None
 
 
-# Header: Chronos-BSD logo left, provider logo right
-col_logo, col_firm = st.columns([3, 1], vertical_alignment="center")
-with col_logo:
-    chronos_logo = _svg_data_uri("chronos-bsd-logo.svg")
-    if chronos_logo:
-        st.markdown(
-            f'<h1 style="margin:0;padding:0"><img src="{chronos_logo}" alt="Chronos-BSD" width="380">'
-            f'<span style="font-size:0.45em;color:#6B7075;margin-left:12px;vertical-align:middle">Demo</span></h1>',
-            unsafe_allow_html=True
-        )
-    else:
-        st.title("Chronos-BSD Demo")
-with col_firm:
-    firm_logo = _svg_data_uri("zt-illeditsch-logo-kompakt.svg")
-    if firm_logo:
-        st.markdown(
-            f'<div style="text-align:right"><a href="{FIRM_URL}" target="_blank">'
-            f'<img src="{firm_logo}" alt="{FIRM_NAME}" width="170"></a></div>',
-            unsafe_allow_html=True
-        )
-    else:
-        st.markdown(f"[{FIRM_NAME}]({FIRM_URL})")
+st.title("Chronos-BSD Demo: return period calibration of rockfall block size distributions")
 
 st.markdown("*An open-source tool for return period calibration of rockfall block size distributions and synthetic blocklist generation for trajectory simulation*")
 with st.expander("ℹ️ About This Project"):
@@ -356,6 +338,17 @@ with st.expander("ℹ️ About This Project"):
     
 # --- Sidebar for user input ---
 with st.sidebar:
+    st.title("Chronos-BSD Demo")
+    st.caption(f"Version {__version__}")
+    firm_logo = _svg_data_uri("zt-illeditsch-logo-kompakt.svg")
+    if firm_logo:
+        st.markdown(
+            f'<div style="margin:-0.4rem 0 0.8rem 0;font-size:0.85rem;color:#6b7280">by '
+            f'<a href="{FIRM_URL}" target="_blank"><img src="{firm_logo}" alt="{FIRM_NAME}" width="150" '
+            f'style="vertical-align:middle"></a></div>',
+            unsafe_allow_html=True)
+    else:
+        st.markdown(f"by [{FIRM_NAME}]({FIRM_URL})")
     st.header("Input")
     st.divider()
     # Initialise the uploader_key
