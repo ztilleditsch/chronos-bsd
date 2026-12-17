@@ -26,7 +26,7 @@
 #                       Step 4 has no preselected model ("Select distribution")
 # Version 3.3 Dec 2026: provider name "zt illeditsch"; paper script reproduces all case-study tables
 # Version 3.4 Dec 2026: layout as in Argos-BSD - app name, version and zt illeditsch logo at the top of
-#                       the sidebar; page title instead of the logo row in the header
+#                       the sidebar; page title instead of the logo row and the subtitle
 # 
 # --------------------------------------------------------------
 
@@ -308,7 +308,6 @@ def _svg_data_uri(filename):
 
 st.title("Chronos-BSD Demo: return period calibration of rockfall block size distributions")
 
-st.markdown("*An open-source tool for return period calibration of rockfall block size distributions and synthetic blocklist generation for trajectory simulation*")
 with st.expander("ℹ️ About This Project"):
     st.markdown(f"""
     Version {__version__}, December 2026
@@ -338,7 +337,14 @@ with st.expander("ℹ️ About This Project"):
     
 # --- Sidebar for user input ---
 with st.sidebar:
-    st.title("Chronos-BSD Demo")
+    chronos_logo = _svg_data_uri("chronos-bsd-logo.svg")
+    if chronos_logo:
+        st.markdown(
+            f'<div style="margin:0.2rem 0 0.4rem 0"><img src="{chronos_logo}" alt="Chronos-BSD Demo" width="230" '
+            f'style="vertical-align:middle"><span style="font-size:0.9rem;color:#6B7075;margin-left:8px;vertical-align:middle">Demo</span></div>',
+            unsafe_allow_html=True)
+    else:
+        st.title("Chronos-BSD Demo")
     st.caption(f"Version {__version__}")
     firm_logo = _svg_data_uri("zt-illeditsch-logo-kompakt.svg")
     if firm_logo:
