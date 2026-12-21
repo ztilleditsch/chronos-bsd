@@ -10,7 +10,7 @@ authors:
 license: MIT
 repository-code: "https://github.com/ztilleditsch/chronos-bsd"
 url: "https://demo.chronos-bsd.at"
-version: "3.4"
+version: "3.5"
 keywords:
   - rockfall
   - block size distribution
