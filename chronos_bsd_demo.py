@@ -29,10 +29,12 @@
 #                       the sidebar; page title instead of the logo row and the subtitle
 # Version 3.5 Dec 2026: field anchors of the case studies preset in Step 3 when a sample file is loaded
 #                       (Patergassen scenario A; scenario B and sources in an info box)
+# Version 3.6 Dec 2026: all figures as vector graphics (SVG), sharp on large and high-resolution monitors;
+#                       sidebar header aligned, zt illeditsch logo moved to the contact section, link to Chronos-BSD Pro
 # 
 # --------------------------------------------------------------
 
-__version__ = "3.5"
+__version__ = "3.6"
 
 import streamlit as st
 import matplotlib.pyplot as plt
@@ -81,6 +83,7 @@ st.markdown("""
 # --- Provider details (edit here) ---
 FIRM_NAME = "zt illeditsch"
 FIRM_URL = "https://zt-illeditsch.at"
+PRO_URL = "https://chronos-bsd.at/#pro"
 CONTACT_EMAIL = "office@zt-illeditsch.at"
 REPO_URL = "https://github.com/ztilleditsch/chronos-bsd"
 
@@ -159,24 +162,27 @@ def calculate_and_visualize_percentiles(m_axes):
     plt.tight_layout()
     return fig
     
-def _fig_to_png(fig, dpi=110):
-    """Render a matplotlib figure to PNG bytes and close it."""
-    buf = io.BytesIO()
-    fig.savefig(buf, format='png', dpi=dpi, bbox_inches='tight')
+def _fig_to_svg(fig):
+    """
+    Render a matplotlib figure to an SVG string and close it. SVG stays sharp at any size;
+    st.image and st.pyplot downscale PNGs to 1460 px width.
+    """
+    buf = io.StringIO()
+    fig.savefig(buf, format='svg', bbox_inches='tight')
     plt.close(fig)
     return buf.getvalue()
 
 @st.cache_data(show_spinner=False)
-def exploratory_png(m_axes: tuple) -> bytes:
+def exploratory_svg(m_axes: tuple) -> str:
     """Cached Step-1 figure (only re-rendered when the data change)."""
     with MPL_LOCK:
-        return _fig_to_png(calculate_and_visualize_percentiles(list(m_axes)))
+        return _fig_to_svg(calculate_and_visualize_percentiles(list(m_axes)))
 
 @st.cache_data(show_spinner=False)
-def fits_png(m_axes: tuple) -> bytes:
+def fits_svg(m_axes: tuple) -> str:
     """Cached Step-2 figure (only re-rendered when the data change)."""
     with MPL_LOCK:
-        return _fig_to_png(fit_distributions_and_visualize(list(m_axes), core.fit_all(m_axes)))
+        return _fig_to_svg(fit_distributions_and_visualize(list(m_axes), core.fit_all(m_axes)))
 
 # Display settings and session-state parameter keys of the candidate models
 # (order = fitting/plotting order of core.MODELS)
@@ -357,21 +363,14 @@ with st.sidebar:
     chronos_logo = _svg_data_uri("chronos-bsd-logo.svg")
     if chronos_logo:
         st.markdown(
-            f'<div style="margin:0.2rem 0 0.4rem 0"><img src="{chronos_logo}" alt="Chronos-BSD Demo" width="230" '
-            f'style="vertical-align:middle"><span style="font-size:0.9rem;color:#6B7075;margin-left:8px;vertical-align:middle">Demo</span></div>',
+            # negative margin = clear space inside the logo file, so that the "C" is flush with the text below
+            f'<div style="margin:0 0 0.6rem 0"><img src="{chronos_logo}" alt="Chronos-BSD Demo" width="230" '
+            f'style="display:block;margin-left:-12px;max-width:none">'
+            f'<div style="font-size:0.9rem;color:#6B7075">Demo · Version {__version__}</div></div>',
             unsafe_allow_html=True)
     else:
         st.title("Chronos-BSD Demo")
-    st.caption(f"Version {__version__}")
-    firm_logo = _svg_data_uri("zt-illeditsch-logo-kompakt.svg")
-    if firm_logo:
-        st.markdown(
-            f'<div style="margin:-0.4rem 0 0.8rem 0;font-size:0.85rem;color:#6b7280">by '
-            f'<a href="{FIRM_URL}" target="_blank"><img src="{firm_logo}" alt="{FIRM_NAME}" width="150" '
-            f'style="vertical-align:middle"></a></div>',
-            unsafe_allow_html=True)
-    else:
-        st.markdown(f"by [{FIRM_NAME}]({FIRM_URL})")
+        st.caption(f"Version {__version__}")
     st.header("Input")
     st.divider()
     # Initialise the uploader_key
@@ -414,9 +413,17 @@ with st.sidebar:
     st.subheader("Analyse Your Own Data")
     st.info(
         "This free demo works with the two published example datasets. "
-        "To analyse your own block surveys, use **Chronos-BSD Pro**."
+        f"To analyse your own block surveys, use [**Chronos-BSD Pro**]({PRO_URL})."
     )
-    st.markdown(f"✉️ [{CONTACT_EMAIL}](mailto:{CONTACT_EMAIL})  \n🌐 [{FIRM_NAME}]({FIRM_URL})")
+    st.markdown(f"✉️ [{CONTACT_EMAIL}](mailto:{CONTACT_EMAIL})")
+    firm_logo = _svg_data_uri("zt-illeditsch-logo-kompakt.svg")
+    if firm_logo:
+        st.markdown(
+            f'<a href="{FIRM_URL}" target="_blank"><img src="{firm_logo}" alt="{FIRM_NAME}" width="170" '
+            f'style="display:block;margin-left:-7px;max-width:none"></a>',
+            unsafe_allow_html=True)
+    else:
+        st.markdown(f"[{FIRM_NAME}]({FIRM_URL})")
 
 
 # --- Main Content Area ---
@@ -459,7 +466,7 @@ else:
                 st.text_area("File content:", st.session_state.uploaded_file_content, height=150, disabled=True)
 
     st.subheader("Empirical Block Size Distribution (Histogram & Cumulative Frequency)")
-    st.image(exploratory_png(tuple(st.session_state.m_axes)), width="stretch")
+    st.image(exploratory_svg(tuple(st.session_state.m_axes)), width="stretch")
 
     # =========================================================================
     # STEP 2: THEORETICAL DISTRIBUTION FITTING & GOODNESS-OF-FIT
@@ -479,7 +486,7 @@ else:
             continue
         for key, value in zip(MODEL_SPECS[model_name]['keys'], fit['params']):
             st.session_state[key] = value
-    st.image(fits_png(tuple(st.session_state.m_axes)), width="stretch")
+    st.image(fits_svg(tuple(st.session_state.m_axes)), width="stretch")
 
     st.subheader("Tabular Comparison of Percentiles")
     
@@ -1088,8 +1095,7 @@ else:
                             ax_fm.legend(loc="lower left", frameon=True, facecolor="white", edgecolor="#e5e5e5", fontsize=7)
                             plt.tight_layout()
                     
-                            st.pyplot(fig_fm)
-                            plt.close(fig_fm)
+                            st.image(_fig_to_svg(fig_fm), width="stretch")
                     
                 except Exception as e:
                     st.error(f"Plot could not be generated: {str(e)}")
@@ -1271,8 +1277,7 @@ else:
                                     ax_gen.set_title(f"Histogram of Generated Blocks ({len(final_output_blocks_converted)} blocks)")
                                     ax_gen.set_xlabel(selected_output_unit)
                                     ax_gen.set_ylabel("Probability density")
-                                    st.pyplot(fig_gen)
-                                    plt.close(fig_gen)
+                                    st.image(_fig_to_svg(fig_gen), width="stretch")
                             else:
                                 st.warning("No blocks generated within the specified min/max range after unit conversion. Adjust parameters.")
                                 st.session_state.generated_blocks_for_download = []
