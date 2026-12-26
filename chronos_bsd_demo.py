@@ -31,7 +31,7 @@
 #                       (Patergassen scenario A; scenario B and sources in an info box)
 # Version 3.6 Dec 2026: all figures as vector graphics (SVG), sharp on large and high-resolution monitors;
 #                       sidebar header aligned, zt illeditsch logo moved to the contact section, link to Chronos-BSD Pro;
-#                       tables without the row-number column
+#                       tables without the row-number column; shorter project description
 # 
 # --------------------------------------------------------------
 
@@ -334,31 +334,39 @@ st.title("Chronos-BSD Demo: return period calibration of rockfall block size dis
 
 with st.expander("ℹ️ About This Project"):
     st.markdown(f"""
-    Version {__version__}, December 2026
-    * This method was originally developed during the [doctoral thesis](https://repositum.tuwien.at/handle/20.500.12708/189867) of Mariella ILLEDITSCH at TU Wien (2023). 
-    * Corresponding references: [Illeditsch & Preh (2020)](https://onlinelibrary.wiley.com/doi/abs/10.1002/geot.202000021), [Illeditsch & Preh (2024)](https://link.springer.com/article/10.1007/s11069-024-06432-4).
-    ### 🧗‍♀️ Problem statement
-    As demonstrated in the research above, designing rockfall protection measures based on a single *design block* often results in unreliable trajectories (i.e., kinetic energies, bounce heights, and runout distances). Furthermore, Block Size Distributions (BSDs) derived purely from debris fields are highly subjective. Linking the percentiles of such field-derived BSDs (e.g., the 95th-98th percentile according to ONR 24810) directly to the frequency of rockfall events is scientifically problematic and physically flawed.
-    ### 💡 The Solution
-    This application provides a workflow for holistic rockfall hazard assessment, also when only a limited number of block size measurements is available.
-    * **Curve Fitting & Blocklists:** the app visualizes BSDs, fits advanced statistical distribution functions (like genexpon or weibull_min, also known as Rosin-Rammler), including goodness-of-fit-tests, and generates robust blocklists (intensity-frequency-relations) for rockfall simulations.
-    * **Return Period Analysis:** it bridges the gap between spatial geometry and time. A fitted distribution natively only provides the *relative* probability of block sizes. By defining a known worst-case anchor event (a specific block size and its estimated return period), the geometrical distribution is translated into temporal return periods. This allows for the calculation of yearly rockfall events (of any size) and of block sizes for specific return periods (e.g., 30, 100, 150 and 300-year events).
-    ### ⚠️ Practical Application & Expert Judgment
-    Fitted statistical distributions range mathematically from dust particles to infinite rock masses, which is not useful for numerical modeling. **Expert opinion is required** to define meaningful boundaries:
-    * **Upper Cut-off (Worst-Case):** based on the return period analysis, unrealistic extreme events with return periods far beyond the structure's lifespan can be neglected.
-    * **Lower Cut-off:** simulation programs generally struggle to realistically calculate the trajectories of very small blocks. Therefore, a reasonable minimum block size should be defined by the user depending on the simulation tool.
-    
-    ### 🔓 Open source & Pro version
-    * The calculation core (`core.py`), the unit tests and the scripts that reproduce the paper are open source
-      (MIT licence): [{REPO_URL}]({REPO_URL}).
-    * This web demo runs the complete workflow with the two published example datasets.
-    * **Chronos-BSD Pro** analyses your own block surveys (volume or mass), on a private server. Contact:
-      [{CONTACT_EMAIL}](mailto:{CONTACT_EMAIL}).
+##### What it does
+In rockfall design, the design block is often taken as a percentile of surveyed block volumes. Such percentiles are
+not calibrated against event frequency. Chronos-BSD links a block size distribution (BSD) to time and assigns a
+return period to each block size.
 
-    *Chronos-BSD is developed by Mariella Illeditsch, [{FIRM_NAME}]({FIRM_URL}).*
+##### How it works
+1. **Fit:** three distributions (genexpon, weibull_min, lognorm) are fitted to the block sizes and compared by KS test,
+   AIC and BIC.
+2. **Calibrate:** an anchor event (block volume with a known return period) or the total event rate converts the
+   distribution into annual rates. For anchor events, 95% confidence intervals are given for the 150-year block.
+3. **Export:** synthetic block lists within chosen volume limits, for trajectory simulations.
+
+##### What to keep in mind
+* For the calibration, the sample and the anchor event must describe the same block population, e.g. deposited blocks.
+* The event rate is assumed to be constant over time.
+* The volume limits and the anchor event require expert judgement.
+
+##### Background
+* Paper: Illeditsch, M. (in preparation). Return periods for rockfall design blocks: calibrating block size
+  distributions with a marked Poisson process (Chronos-BSD).
+* Earlier work: [doctoral thesis](https://repositum.tuwien.at/handle/20.500.12708/189867) (TU Wien, 2023),
+  [Illeditsch & Preh (2020)](https://onlinelibrary.wiley.com/doi/abs/10.1002/geot.202000021),
+  [Illeditsch & Preh (2024)](https://link.springer.com/article/10.1007/s11069-024-06432-4)
+* Software archive: [doi.org/10.5281/zenodo.25659142](https://doi.org/10.5281/zenodo.25659142)
+* Source code (MIT licence): [GitHub]({REPO_URL})
+
+*Developed by Mariella Illeditsch, [{FIRM_NAME}]({FIRM_URL}).*
     """)
-    
-    
+
+
+# Divider with smaller margins than st.divider()
+SIDEBAR_RULE = '<hr style="margin:0.3rem 0;border:none;border-top:1px solid rgba(49,51,63,0.2)">'
+
 # --- Sidebar for user input ---
 with st.sidebar:
     chronos_logo = _svg_data_uri("chronos-bsd-logo.svg")
@@ -372,8 +380,7 @@ with st.sidebar:
     else:
         st.title("Chronos-BSD Demo")
         st.caption(f"Version {__version__}")
-    st.header("Input")
-    st.divider()
+    st.markdown(SIDEBAR_RULE, unsafe_allow_html=True)
     # Initialise the uploader_key
     if 'uploader_key' not in st.session_state:
         st.session_state.uploader_key = 0
@@ -408,7 +415,7 @@ with st.sidebar:
                     )
             st.rerun()
 
-    st.divider()
+    st.markdown(SIDEBAR_RULE, unsafe_allow_html=True)
 
     # 2. Pro version notice (the demo has no upload of user data)
     st.subheader("Analyse Your Own Data")
