@@ -12,7 +12,7 @@ volume-bounded synthetic block lists for trajectory simulators (RAMMS::Rockfall,
 * Web demo (example datasets): https://demo.chronos-bsd.at
 * Paper: Illeditsch, M. (in preparation). Return periods for rockfall design blocks: calibrating block size
   distributions with a marked Poisson process (Chronos-BSD). *Engineering Geology*.
-* Archive: Zenodo (software archive of each release)
+* Archive: Zenodo, https://doi.org/10.5281/zenodo.25659142 (all versions)
 
 ## What is open source, what is Pro
 
