@@ -12,7 +12,7 @@ https://creativecommons.org/licenses/by/4.0/. The software code is licensed unde
 * **Obersee (dolomitized Dachstein limestone), `blocklist_obersee_dolomite_barriers_1988-2017_491_m3.txt`**
   Data: ÖBB-Infrastruktur AG, provided by H. J. Laimer (2026). Blocks retained by rockfall barriers along a
   279-m section of the Salzkammergut railway between 1988 and 2017.
-  Please cite: Laimer, H. J. (2019). Determination of rockfall design blocks in Upper Triassic limestones and
+  Please cite: Laimer, H. J. (2020). Determination of rockfall design blocks in Upper Triassic limestones and
   dolomites (Dachstein Formation, Northern Calcareous Alps). Bulletin of Engineering Geology and the
-  Environment, 79, 1581–1590. https://doi.org/10.1007/s10064-019-01640-w — and the Chronos-BSD paper (under review).
+  Environment, 79, 1581–1590. https://doi.org/10.1007/s10064-019-01640-w — and the Chronos-BSD paper (Illeditsch, in preparation).
 

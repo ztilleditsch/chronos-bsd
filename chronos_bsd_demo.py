@@ -95,7 +95,7 @@ EXAMPLE_FILES = {
 EXAMPLE_ANCHORS = {
     "Dolomite_491": dict(
         v=1.0, t=25.0, k=2,
-        note="Field anchor (Obersee, ÖBB rail record, Laimer 2019): block volume 1.0 m³, "
+        note="Field anchor (Obersee, ÖBB rail record, Laimer 2020): block volume 1.0 m³, "
              "return period 25 years, k = 2 (preset)."),
     "Meta-Sandstone_32": dict(
         v=0.38, t=29.0, k=1,

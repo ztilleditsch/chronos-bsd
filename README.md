@@ -9,10 +9,10 @@ Chronos-BSD fits continuous distributions (genexpon, weibull_min, lognorm) to ro
 samples, calibrates them to return periods with a marked Poisson point process, and exports
 volume-bounded synthetic block lists for trajectory simulators (RAMMS::Rockfall, Rockyfor3D, THROW).
 
-* Web demo (example datasets): https://chronos-bsd.streamlit.app/
-* Paper: Illeditsch, M. (submitted). Chronos-BSD: an open-source tool for return period calibration of
-  rockfall block size distributions. *Environmental Modelling & Software*.
-* Archive: Zenodo, DOI 10.5281/zenodo.24693822 (all versions)
+* Web demo (example datasets): https://demo.chronos-bsd.at
+* Paper: Illeditsch, M. (in preparation). Return periods for rockfall design blocks: calibrating block size
+  distributions with a marked Poisson process (Chronos-BSD). *Engineering Geology*.
+* Archive: Zenodo (software archive of each release)
 
 ## What is open source, what is Pro
 

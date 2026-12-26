@@ -62,7 +62,7 @@ def fit_all(m_axes):
 
     Rules for the location parameter:
       * all models: loc < 0                     -> refit with floc = 0
-      * weibull_min, lognorm: loc >= min(a)     -> refit with floc = 0.95 * min(a)
+      * weibull_min, lognorm: loc >= 0.99 * min(a) -> refit with floc = 0.95 * min(a)
 
     Returns {name: {'params': tuple | None, 'loc_fixed': bool, 'loc_rule': str, 'error': str | None}}.
     loc_rule is 'free' (unconstrained MLE), 'zero' (loc fixed a priori at the physical origin) or

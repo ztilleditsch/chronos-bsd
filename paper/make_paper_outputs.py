@@ -1,5 +1,6 @@
 """
-Chronos-BSD - single source for all case-study tables and figures of the paper.
+Chronos-BSD - single source for all case-study tables and figures of the paper
+(Tables 4-15 except the parameter rows already listed in Tables 5 and 9, and Figures 2-5).
 
 Usage:
     python make_paper_outputs.py <data_dir> <output_dir>
@@ -12,7 +13,8 @@ Fitting rules are identical to core.py / chronos_bsd_demo.py (MLE on a = V^(1/3)
 negative; for weibull_min and lognorm loc capped at 0.95*min(a)). Only a location
 parameter fixed at 0 is not counted as a free parameter in AIC/BIC; the data-dependent
 cap 0.95*min(a) is counted.
-All numbers are written to <output_dir>/results.json and printed to the console.
+All numbers are written to <output_dir>/results.json; a readable summary of every
+paper table is written to <output_dir>/tables.txt and printed to the console.
 """
 import json
 import sys
@@ -35,10 +37,11 @@ PCT = [0, 25, 50, 75, 95, 96, 97, 98, 100]
 PAT = dict(file="blocklist_patergassen_metasandstone_RBSD_32_m3.txt",
            scenarios=[dict(name="A", v_ref=0.38, t_ref=29.0, k=1),
                       dict(name="B", v_ref=0.11, t_ref=10.0, k=3)],
-           obs=[(0.01, 38), (0.11, 3), (0.38, 1)], obs_years=29.0)
+           obs=[(0.01, 38), (0.11, 3), (0.38, 1)], obs_years=29.0,
+           t_list=[1, 5, 10, 25, 50, 100, 150, 300, 1000])
 OBS = dict(file="blocklist_obersee_dolomite_barriers_1988-2017_491_m3.txt",
            barrier_km=0.279, barrier_years=29.0,              # Laimer, pers. comm. 2026
-           anchor=dict(v_ref=1.0, t_ref=25.0, k=2),           # rail record, Laimer (2019)
+           anchor=dict(v_ref=1.0, t_ref=25.0, k=2),           # rail record, Laimer (2020)
            rail_max=dict(v_low=2.0, v_high=2.5, exposure=3.4 * 47.0),
            thresholds=[0.0001, 0.001, 0.01, 0.1, 0.3],
            truncations=[0.0001, 0.001, 0.005, 0.01])
@@ -238,14 +241,102 @@ def fig_obersee(V, fits, out):
     plt.close(fig)
 
 
+# ---------------- readable table summary ------------------------------------------
+def _f(x, nd=3):
+    return "n/a" if x is None else (f"{x:.{nd}f}" if np.isfinite(x) else "inf")
+
+
+def write_tables(res, path):
+    L = []
+    P, O = res["patergassen"], res["obersee"]
+    for tab, r, name in [(4, P, "Patergassen"), (8, O, "Obersee")]:
+        L.append(f"Table {tab} - {name}: percentiles [m3] (sample, " + ", ".join(MODELS) + ")")
+        for i, q in enumerate(PCT):
+            L.append(f"  {q:>3}  " + "  ".join(_f(r["percentiles"][k][i], 6) for k in ["sample"] + MODELS))
+    for tab, r, name in [(5, P, "Patergassen"), (9, O, "Obersee")]:
+        L.append(f"Table {tab} - {name}: parameters and goodness of fit")
+        for m in MODELS:
+            g = r["gof"][m]
+            L.append(f"  {m:<12} p={tuple(round(x, 6) for x in r['params'][m]['p'])}  k={g['k']}  "
+                     f"D={g['D']:.4f}  p={g['p']:.4f}  AIC={g['AIC']:.1f}  BIC={g['BIC']:.1f}")
+    for tab, sc in [(6, "A"), (7, "B")]:
+        L.append(f"Table {tab} - Patergassen scenario {sc}: lambda0 [1/a], V_T [m3], 95% CI of V150")
+        rs = P["scenarios"][sc]
+        L.append("  lambda0  " + "  ".join(_f(rs[m]["lambda0"]) for m in MODELS))
+        for T in PAT["t_list"]:
+            L.append(f"  V{T:<6} " + "  ".join(_f(rs[m]["VT"][T]) for m in MODELS))
+        L.append("  CI150    " + "  ".join(f"{_f(rs[m]['CI150'][0], 2)} - {_f(rs[m]['CI150'][1], 2)}"
+                                           for m in MODELS) + "   (n/a: below Vmin)")
+    L.append("Table 10 - Obersee option 1: lambda0 [1/a per 1000 m], V_T [m3], 95% CI of V150")
+    L.append("  lambda0  " + "  ".join(_f(O["option1"][m]["lambda0"], 1) for m in MODELS))
+    for T in T_LIST:
+        L.append(f"  V{T:<6} " + "  ".join(_f(O["option1"][m]["VT"][T]) for m in MODELS))
+    L.append("  CI150    " + "  ".join(f"{_f(O['option1'][m]['CI150'][0], 2)} - {_f(O['option1'][m]['CI150'][1], 2)}"
+                                       for m in MODELS))
+    L.append(f"Table 11 - Obersee option 2: lambda0 = {O['lambda0_barrier']:.1f}; implied T(V>=1 m3), V_T [m3]")
+    L.append("  T_anchor " + "  ".join(_f(O["option2"][m]["T_anchor"], 1) for m in MODELS))
+    for T in T_LIST:
+        L.append(f"  V{T:<6} " + "  ".join(_f(O["option2"][m]["VT"][T]) for m in MODELS))
+    L.append("Table 12 - Obersee lognorm truncation: Vmin, n, lambda0 opt1/opt2, V150 opt1/opt2, T(>=1 m3) opt2")
+    for t in O["truncation"]:
+        L.append(f"  {t['vmin']:<7} {t['n']:>4}  {t['lambda0_opt1']:.1f}  {t['lambda0_opt2']:.1f}  "
+                 f"{t['V150_opt1']:.2f}  {t['V150_opt2']:.2f}  {t['T_anchor_opt2']:.1f}")
+    L.append("Table 13 - draft ONORM B 4802 (V_SH,75 = volume percentile): class, alpha, eps, eps*V75, V_BB [m3]")
+    for name, r in [("Patergassen", P), ("Obersee", O)]:
+        e = r["oenorm"]
+        L.append(f"  {name}: n={e['n']}  V75={e['V75']:.4f}  Vmax={e['Vmax']:.4f}")
+        for row in e["rows"]:
+            L.append(f"    {row['cls']}  {row['alpha']:<6}  {row['eps']:.4f}  {row['thr']:.4f}  {row['VBB']:.3f}")
+    L.append("Table 14 - Patergassen barriers (940 m, 29 a) vs lognorm model: V, n, observed rate, model A, model B")
+    for c in P["counts"]:
+        L.append(f"  {c['V']:<5} {c['obs_n']:>3}  {c['obs_rate']:.3f}  {c['model_A']:.3f}  {c['model_B']:.3f}")
+    L.append("Table 15 - Obersee barriers (279 m, 29 a) vs option 1 models: V, n, observed rate, lognorm rate, "
+             "lognorm band, genexpon/obs, weibull_min/obs")
+    for t in OBS["thresholds"]:
+        c = {m: O["counts"][m][t] for m in MODELS}
+        L.append(f"  {t:<7} {c['lognorm']['obs_n']:>4}  {c['lognorm']['obs_rate']:.3g}  {c['lognorm']['model']:.3g}  "
+                 f"{c['lognorm']['band'][0]:.3g} - {c['lognorm']['band'][1]:.3g}  "
+                 f"{c['genexpon']['model'] / c['genexpon']['obs_rate']:.0f}  "
+                 f"{c['weibull_min']['model'] / c['weibull_min']['obs_rate']:.0f}")
+    rm = O["counts"]["lognorm"]["rail_max"]
+    L.append(f"  rail max: observed {rm['obs_rate']:.3g}, lognorm V(T = {OBS['rail_max']['exposure']:.0f} a) = "
+             f"{O['option1']['lognorm']['V_rail_exposure']:.2f} m3, band over 2.0-2.5 m3 "
+             f"{rm['band_at_vhigh'][0]:.2g} - {rm['band_at_vlow'][1]:.2g}")
+    txt = "\n".join(L) + "\n"
+    path.write_text(txt, encoding="utf-8")
+    print(txt)
+
+
 # ---------------- main --------------------------------------------------------------
 def main(data_dir, out):
     res = {}
     # ---- Patergassen (unchanged case; checked here for consistency) ----
     Vp = load(data_dir / PAT["file"]); ap = np.cbrt(Vp)
     fits_p = {m: fit(ap, m) for m in MODELS}
-    res["patergassen"] = dict(gof={m: gof(ap, *fits_p[m][:2], fits_p[m][3]) for m in MODELS},
-                              params={m: dict(p=fits_p[m][1], loc_fixed=fits_p[m][2]) for m in MODELS})
+    rp = dict(n=len(Vp))
+    rp.update(describe_sample(Vp, ap, fits_p))                                   # Table 4
+    rp["gof"] = {m: gof(ap, *fits_p[m][:2], fits_p[m][3]) for m in MODELS}     # Table 5
+    rp["params"] = {m: dict(p=fits_p[m][1], loc_fixed=fits_p[m][2]) for m in MODELS}
+    rp["scenarios"] = {}                                                        # Tables 6, 7
+    for sc in PAT["scenarios"]:
+        rl, rh = garwood(sc["k"], sc["t_ref"])
+        rs = {}
+        for m, (d, p, _, _) in fits_p.items():
+            exc = d.sf(np.cbrt(sc["v_ref"]), *p)
+            lam0 = (1 / sc["t_ref"]) / exc
+            rs[m] = dict(lambda0=lam0, VT={T: v_t(d, p, lam0, T) for T in PAT["t_list"]},
+                         CI150=[v_t(d, p, rl / exc, 150), v_t(d, p, rh / exc, 150)])
+        rp["scenarios"][sc["name"]] = rs
+    d, p, _, _ = fits_p["lognorm"]                                              # Table 14
+    rp["counts"] = []
+    for v, n_obs in PAT["obs"]:
+        row = dict(V=v, obs_n=n_obs, obs_rate=n_obs / PAT["obs_years"])
+        for sc in PAT["scenarios"]:
+            exc = d.sf(np.cbrt(sc["v_ref"]), *p)
+            row[f"model_{sc['name']}"] = float(rate(d, p, (1 / sc["t_ref"]) / exc, v))
+        rp["counts"].append(row)
+    rp["oenorm"] = oenorm(Vp)                                                   # Table 13 (P)
+    res["patergassen"] = rp
     fig_fit(ap, fits_p, "Fig2_Patergassen_fit", out)
     fig_patergassen(Vp, out, res)
 
@@ -290,6 +381,7 @@ def main(data_dir, out):
     fig_fit(a, fits, "Fig4_Obersee_fit", out)
     fig_obersee(V, fits, out)
 
+    write_tables(res, out / "tables.txt")
     with open(out / "results.json", "w") as fh:
         json.dump(res, fh, indent=1, default=lambda o: None if o is None else float(o))
     return res
@@ -298,5 +390,4 @@ def main(data_dir, out):
 if __name__ == "__main__":
     data_dir, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    res = main(data_dir, out)
-    print(json.dumps(res["obersee"]["gof"], indent=1))
+    main(data_dir, out)
