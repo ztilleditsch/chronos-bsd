@@ -30,7 +30,8 @@
 # Version 3.5 Dec 2026: field anchors of the case studies preset in Step 3 when a sample file is loaded
 #                       (Patergassen scenario A; scenario B and sources in an info box)
 # Version 3.6 Dec 2026: all figures as vector graphics (SVG), sharp on large and high-resolution monitors;
-#                       sidebar header aligned, zt illeditsch logo moved to the contact section, link to Chronos-BSD Pro
+#                       sidebar header aligned, zt illeditsch logo moved to the contact section, link to Chronos-BSD Pro;
+#                       tables without the row-number column
 # 
 # --------------------------------------------------------------
 
@@ -506,7 +507,7 @@ else:
             "weibull_min [m³]": L2s**3,
             "lognorm [m³]": L4s**3
         })
-        st.dataframe(df1.style.hide(axis="index"))
+        st.dataframe(df1.style, hide_index=True)
         
         # --- NEW: Expander for Fitted Parameters ---
         with st.expander("🛠️ Show Fitted Distribution Parameters"):
@@ -518,7 +519,7 @@ else:
                     f"s={st.session_state.s4:.6f}, scale={st.session_state.scale4:.6f}, loc={st.session_state.loc4:.6f}"
                 ]
             })
-            st.dataframe(df_params.style.hide(axis="index"), width="stretch")
+            st.dataframe(df_params.style, hide_index=True, width="stretch")
             
         # --- Goodness-of-Fit (Kolmogorov-Smirnov Test and Information Criteria) ---
         st.subheader("📈 Goodness-of-Fit")
@@ -592,7 +593,7 @@ else:
 
         # Apply the style to the DataFrame and render it
         styled_df_ks = df_ks.style.map(color_hypothesis).hide(axis="index")
-        st.dataframe(styled_df_ks)
+        st.dataframe(styled_df_ks, hide_index=True)
 
         # Dynamic Recommendation based on both AIC and BIC separately
         aic_dict = {
@@ -665,7 +666,7 @@ else:
             "weibull_min": [r_weibull[0], r_weibull[1], r_weibull[2], r_weibull[3]],
             "lognorm": [r_lognorm[0], r_lognorm[1], r_lognorm[2], r_lognorm[3]]
         })
-        st.dataframe(df_ratios.style.hide(axis="index"))
+        st.dataframe(df_ratios.style, hide_index=True)
             
     else:
         st.info("Fitting parameters not yet available. Results will be shown after data processing.")
@@ -777,7 +778,7 @@ else:
 
                     # Displaying a neat, narrow table on the right side
                     st.dataframe(
-                        df_intervals.style.hide(axis="index"),
+                        df_intervals.style, hide_index=True,
                         width="stretch"
                     )
 
@@ -886,7 +887,7 @@ else:
 
         if 'annual_results_df' in st.session_state:
             st.markdown("##### Annual Total Rockfall Frequencies (λ₀) & Calibrated Return Periods:")
-            st.dataframe(st.session_state.annual_results_df.style.hide(axis="index"))
+            st.dataframe(st.session_state.annual_results_df.style, hide_index=True)
 
             # Note if n/a values occur
             if "n/a" in st.session_state.annual_results_df.values:
@@ -899,7 +900,7 @@ else:
             with col_ci_table:
               if show_ci:
                 st.markdown("##### 🎯 95% Confidence Intervals for the 150-Year Design Block ($V_{150}$):")
-                st.dataframe(st.session_state.ci_results_df.style.hide(axis="index"), width="stretch")
+                st.dataframe(st.session_state.ci_results_df.style, hide_index=True, width="stretch")
                 st.caption(
                     "ℹ️ The confidence intervals propagate the statistical Poisson uncertainty "
                     "of the historical anchor event ($T_{ref}$ based on $k$) into the 150-year design block."
