@@ -6,7 +6,7 @@ authors:
   - family-names: Illeditsch
     given-names: Mariella
     affiliation: "zt illeditsch"
-    email: mariella@zt-illeditsch.at
+    email: office@zt-illeditsch.at
 license: MIT
 doi: 10.5281/zenodo.25659142
 repository-code: "https://github.com/ztilleditsch/chronos-bsd"
